@@ -43,7 +43,7 @@ This manual is for Planning Poker participants, session moderators, and support/
 7. Create the session.
 8. Share the invite link with participants.
 
-The default deck is Short Fibonacci. Custom decks accept up to 15 entries and require at least two distinct whole numbers; duplicate values prevent creation.
+Session names can have up to 60 characters and display names up to 30. The default deck is Short Fibonacci. Custom decks accept up to 15 entries and require at least two distinct whole numbers; duplicate values prevent creation.
 
 ## Voting Workflow
 
@@ -56,9 +56,13 @@ Common status indicators:
 - Voting done
 - Yet to vote
 
+### Changing Your Name
+
+Select your own name on your participant card to edit it. Press Enter or leave the field to save, or Escape to cancel. An empty name is discarded. You cannot rename other participants.
+
 ### Presence Indicator
 
-A small green dot in the lower right corner of a participant card means that this participant currently has the session open.
+A small green dot next to the name on a participant card means that this participant currently has the session open.
 
 - The dot appears within moments of somebody joining.
 - It disappears about two minutes after a participant closes the session.
@@ -90,7 +94,7 @@ Notes:
 When the moderator reveals the session:
 
 - Submitted cards become visible, and the card picker stays disabled until the round is reset.
-- Numeric decks get a result card with average, median, and spread.
+- Numeric decks get a result card with median, average, and spread; T-shirt decks get one with median size and effort.
 - A round in which nobody gave an estimate still gets its result card, stating that there is nothing to evaluate.
 - The team can discuss differences and decide on a final estimate.
 
@@ -100,15 +104,18 @@ For numeric decks (Short Fibonacci, Fibonacci, and current custom decks), a resu
 
 | Value            | Meaning                                                                                                                           | How to use it                                                                      |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Average          | Mean of submitted numeric estimates, with at most one decimal (a comma in the German UI).                                         | Read together with the nearest card; the raw mean is often not a card of the deck. |
-| Nearest card     | The deck card closest to the average. Ties go to the higher card.                                                                 | Use it as the proposal for the final estimate.                                     |
 | Median           | Middle estimate of the round.                                                                                                     | More robust than the average when single votes are extreme.                        |
+| Nearest card     | The deck card closest to the average. Ties go to the higher card.                                                                 | Use it as the proposal for the final estimate.                                     |
+| Average          | Mean of submitted numeric estimates, with at most one decimal (a comma in the German UI).                                         | Read together with the nearest card; the raw mean is often not a card of the deck. |
+| Deviation (σ)    | How widely the votes scatter, counted in card positions rather than card values.                                                  | A small value means that most votes sit close together.                            |
 | Range            | Lowest and highest submitted card.                                                                                                | Shows how far apart the team is.                                                   |
+| Abstentions      | Participants who chose the question-mark or coffee card.                                                                          | Ask whether the story is clear enough to estimate.                                 |
+| Ratio            | Highest estimate divided by the lowest, shown with the consensus status; omitted when the lowest estimate is 0.                   | Shows by which factor the estimates differ.                                        |
 | Consensus status | Rating of the spread across card positions.                                                                                       | See the table below.                                                               |
 | Distribution     | How often each card was chosen, plus participants who voted without an estimate.                                                  | Shows whether the team splits into camps or has one clear favourite.               |
 | Outliers         | Participants whose numeric card is at least two positions away from the median rank, when at least three numeric estimates exist. | Ask these participants first; they usually know something the others do not.       |
 
-Outlier cards are also framed in red in the participant list.
+Outlier cards also get an amber border and an "Ausreißer" label in the participant list.
 
 | Consensus status | Meaning                                                                  | Recommended action                          |
 | ---------------- | ------------------------------------------------------------------------ | ------------------------------------------- |
@@ -116,7 +123,21 @@ Outlier cards are also framed in red in the participant list.
 | MODERATE SPREAD  | The estimates are two card positions apart.                              | Ask for a short clarification, then decide. |
 | CRITICAL SPREAD  | The estimates are three or more card positions apart, or scatter widely. | Discuss the story, then revote.             |
 
-The result card is calculated in the browser after each reveal and is not stored. T-shirt sessions keep their own T-shirt result card; the coffee and question cards count as "without estimate" and never influence the numbers.
+The result card is calculated in the browser after each reveal and is not stored. The coffee and question cards count as "without estimate" and never influence the numbers.
+
+### T-shirt Result
+
+T-shirt sessions show the typical effort for each size below the cards. After reveal, they get their own result card:
+
+| Value            | Meaning                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| Median size      | Middle size of the round. With an even number of votes it can span two sizes, such as M-L.                 |
+| Effort range     | Range of person days (`PT` in the UI) that the median size stands for.                                     |
+| Median effort    | Middle of that range. If the median spans two sizes, the average of both middles.                          |
+| Deviation (σ)    | How widely the votes scatter, counted in size steps.                                                       |
+| Consensus status | Same rating as for numeric decks, based on size steps. The ratio compares the largest and smallest effort. |
+
+T-shirt rounds have no distribution chart and no outlier markers.
 
 ### Reset
 
@@ -159,7 +180,7 @@ Important notes:
 - Clearing browser storage may remove recent game history.
 - Recent games do not create user accounts.
 - Stale entries can remain until revisited or removed; following a missing session clears its cached reference.
-- The close control on an unlocked recent session asks to delete the shared session and its players; it is not just a local history removal. This control is shown for entries marked as moderator-accessible. Locked sessions show a lock indicator.
+- The close control on an unlocked recent session asks to delete the shared session and its players; it is not just a local history removal. This control is shown only for sessions you created, even if members may manage the session, and for entries whose session no longer exists. Your own locked sessions show a lock indicator instead.
 
 ## Session Management Options
 
