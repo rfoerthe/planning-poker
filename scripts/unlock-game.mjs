@@ -3,7 +3,6 @@
  *
  *   pnpm games:unlock <Document-ID>
  */
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { closeFirestore, db, gamesCollectionName, toIsoString } from './firestore-client.mjs';
 
 const [gameId] = process.argv.slice(2);
@@ -14,16 +13,16 @@ if (!gameId) {
 }
 
 try {
-  const docRef = doc(db, gamesCollectionName, gameId);
-  const snapshot = await getDoc(docRef);
+  const docRef = db.collection(gamesCollectionName).doc(gameId);
+  const snapshot = await docRef.get();
 
-  if (!snapshot.exists()) {
+  if (!snapshot.exists) {
     console.error(`No document "${gameId}" in the "games" collection.`);
     process.exitCode = 1;
   } else if (snapshot.data().isLocked !== true) {
     console.log(`"${snapshot.data().name ?? gameId}" (${gameId}) is already unlocked.`);
   } else {
-    await updateDoc(docRef, { isLocked: false });
+    await docRef.update({ isLocked: false });
     const data = snapshot.data();
     console.log(
       `Unlocked "${data.name ?? gameId}" (${gameId}), created ${toIsoString(data.createdAt)} by ${data.createdBy ?? 'unknown'}.`,

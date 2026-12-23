@@ -1,0 +1,33 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /games/{gameId} {
+      // Single sessions only. Listing all sessions is not allowed.
+      allow get: if true;
+
+      allow create: if request.resource.data.id == gameId
+        && request.resource.data.isLocked == false
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 60;
+
+      allow update: if request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['gameStatus', 'timerEndsAt', 'timerDurationSeconds']);
+
+      // "resource == null": the app also clears entries of deleted sessions.
+      allow delete: if resource == null
+        || resource.data.get('isLocked', false) != true;
+
+      match /players/{playerId} {
+        allow read, delete: if true;
+
+        allow create: if request.resource.data.id == playerId
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 30;
+
+        allow update: if request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['name', 'status', 'value', 'emoji', 'lastSeenAt']);
+      }
+    }
+  }
+}

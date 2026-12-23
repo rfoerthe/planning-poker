@@ -208,7 +208,7 @@ Use this mode when:
 
 ### Command-Line Maintenance
 
-With dependencies installed and `.env` configured (or the `VITE_FB_*` variables exported), operators can run:
+With dependencies installed and [admin credentials](setup-installation.md#admin-credentials-for-maintenance-scripts) configured, operators can run:
 
 ```bash
 pnpm games:list
@@ -218,7 +218,7 @@ pnpm games:unlock <document-id>
 pnpm games:delete <document-id> [<document-id>...]
 ```
 
-The commands use the app's Firebase web configuration and Firestore rules. Listing provides document IDs; JSON also includes player names. Locking prevents the normal app deletion flow and CLI deletion but leaves voting and moderation available. Unlocking permits deletion again. Deletion prompts for confirmation and skips locked sessions. See [Session Data Maintenance](standard-operating-procedures.md#sop-session-data-maintenance) for batch and non-interactive usage.
+The commands use the Firebase Admin SDK and bypass the Firestore rules. Listing provides document IDs; JSON also includes player names. Locking prevents the normal app deletion flow and CLI deletion but leaves voting and moderation available. Unlocking permits deletion again. Deletion prompts for confirmation and skips locked sessions. See [Session Data Maintenance](standard-operating-procedures.md#sop-session-data-maintenance) for batch and non-interactive usage.
 
 ### Session Retention
 

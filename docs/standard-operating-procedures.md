@@ -25,9 +25,10 @@ This document defines repeatable operational workflows for Planning Poker. Use i
 7. Run `pnpm lint`.
 8. Run `pnpm typecheck`.
 9. Run `pnpm test`.
-10. Run `pnpm build`.
-11. Update documentation when behavior, setup, or operations change.
-12. Open a pull request with a summary, screenshots for UI changes, and test evidence.
+10. Run `pnpm test:rules` when Firestore access, `firestore.rules`, or the maintenance scripts change.
+11. Run `pnpm build`.
+12. Update documentation when behavior, setup, or operations change.
+13. Open a pull request with a summary, screenshots for UI changes, and test evidence.
 
 The pre-commit hook runs `lint-staged` and formats staged files with Prettier. It does not run linting, type checking, or tests.
 
@@ -44,6 +45,7 @@ The pre-commit hook runs `lint-staged` and formats staged files with Prettier. I
 - [ ] `pnpm lint` passes.
 - [ ] `pnpm typecheck` passes.
 - [ ] `pnpm test` passes.
+- [ ] `pnpm test:rules` passes, and `firestore.rules` covers any new collection, field, or write.
 - [ ] `pnpm build` passes.
 - [ ] Documentation is updated, or no documentation change is needed.
 
@@ -114,8 +116,9 @@ The workflow:
 7. Runs `pnpm lint`.
 8. Runs `pnpm typecheck`.
 9. Runs `pnpm test` (Vitest and isolated Node.js script tests).
-10. Runs `pnpm build`.
-11. Uploads `dist` as a build artifact, kept for 30 days.
+10. Runs `pnpm test:rules` against the Firestore emulator.
+11. Runs `pnpm build`.
+12. Uploads `dist` as a build artifact, kept for 30 days.
 
 `[Placeholder: Add status badge ownership and required check policy.]`
 
@@ -129,7 +132,7 @@ The workflow:
 - [CHANGELOG.md](../CHANGELOG.md) has an entry for the new version.
 - Firebase project access is confirmed.
 - Production environment variables are available.
-- Firestore security rules are reviewed for the release.
+- Firestore rules are reviewed for the release. If `firestore.rules` changed, the rules are deployed as described in [Firestore Rules](#sop-firestore-rules).
 - `[Placeholder: Confirm release approver.]`
 
 ### Deployment Steps
@@ -166,6 +169,17 @@ Confirm `VITE_FB_PROJECT_ID` and the other Firebase settings in `.env`, includin
    - Browser console has no critical runtime errors.
 
 6. Record deployment notes in `[Placeholder: release log location]`.
+
+## SOP: Firestore Rules
+
+The rules limit clients to the documents and fields the app uses: single sessions can be read by ID, but not listed; locked sessions cannot be deleted; and only the maintenance scripts can change the lock.
+
+1. Change `firestore.rules` and add or update tests in `tests/rules/`.
+2. Run `pnpm test:rules`.
+3. If the app starts writing a new field, deploy the rules before the app. If it stops using one, deploy the app first.
+4. Deploy with `pnpm exec firebase deploy --only firestore:rules --project YOUR_FIREBASE_PROJECT_ID`.
+5. Create, join, play, and delete a session in two browsers.
+6. If something fails, restore the previous version from the rules history in the Firebase console, then fix it in the repository. Do not leave edits that exist only in the console; the next deployment overwrites them.
 
 ## SOP: Docker Release
 
@@ -208,7 +222,7 @@ Dependabot checks npm packages and GitHub Actions every Monday (`.github/dependa
 
 ### Command-Line Maintenance
 
-All commands use the Firebase web SDK with the configuration from `.env` or the exported environment and the same Firestore access rules as the browser. No service account or admin authentication is added.
+All commands use the Firebase Admin SDK with the project in `VITE_FB_PROJECT_ID` and the credentials described in [Admin Credentials](setup-installation.md#admin-credentials-for-maintenance-scripts). They bypass the Firestore rules, so check the target project first.
 
 ```bash
 pnpm games:list

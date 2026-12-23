@@ -6,7 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- `firestore.rules` is now part of the repository and replaces fully open access. Clients can read a session only by its ID, cannot list sessions, cannot delete or unlock locked ones, and can change only the fields the app uses. The rules must be deployed separately. Without authentication, anyone who knows a session ID can still read its votes and act for its participants.
+
+### Added
+
+- `pnpm test:rules` tests the rules and the maintenance scripts in the Firestore emulator. It needs Java 21 and runs in CI.
+
 ### Changed
+
+- The `games:*` maintenance scripts use the Firebase Admin SDK and now need admin credentials, for example through `GOOGLE_APPLICATION_CREDENTIALS`.
 
 - React Router moves from 7.18 to 8.5, which raises the minimum Node.js 22 release: `engines.node` is now `^22.22.0 || >=24`.
 - The deploy and maintenance scripts load `.env` only if it exists. Without the file they use the exported `VITE_FB_*` variables; exported values still take precedence, and a missing project ID still stops a deployment before cleanup.
