@@ -4,6 +4,24 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- React Router moves from 7.18 to 8.5, which raises the minimum Node.js 22 release: `engines.node` is now `^22.22.0 || >=24`.
+- The deploy and maintenance scripts load `.env` only if it exists. Without the file they use the exported `VITE_FB_*` variables; exported values still take precedence, and a missing project ID still stops a deployment before cleanup.
+- TypeScript moves to 7.0. Oxlint replaces ESLint and keeps the previous rule set in `.oxlintrc.json`.
+- A Husky pre-commit hook formats staged files with Prettier. `pnpm format` and `pnpm format:check` are new, and CI checks formatting.
+- `.worktreeinclude` lists `.env`, so tools that support the file copy it into new worktrees.
+
+### Fixed
+
+- The Docker build no longer fails on the removed `patches/` directory.
+
+### Documentation
+
+- Updated the guides for the current tooling and CI steps. Added T-shirt results, renaming, and dependency updates, and corrected the position of the presence indicator and who can delete a session from the recent-session list.
+
 ## [3.1.5] - 2026-10-25
 
 ### Changed

@@ -26,10 +26,13 @@ Planning Poker allows users to:
 - Vote on an estimate.
 - See who has voted before results are revealed.
 - Reveal all submitted estimates.
-- Review a revealed numeric round through average, nearest card, median, range, vote distribution, consensus rating, and highlighted outliers.
+- Review a revealed numeric round through median, nearest card, average, range, vote distribution, consensus rating, and highlighted outliers.
+- Review a revealed T-shirt round through median size, effort range, and consensus rating.
+- Look up how each result figure was calculated.
 - Run an optional round timer that reveals the votes when it expires.
 - Tell present participants apart from entries whose browser is gone.
 - Reset a session for the next story.
+- Change the own display name during a session.
 - Remove participants from a session.
 - Delete sessions when they are no longer needed.
 - Rejoin recent sessions from local browser history.
@@ -82,13 +85,13 @@ Project sponsors, open-source users, and evaluators who need to understand the p
 
 ## Goals And Success Criteria
 
-| Goal                          | Success Criteria                                                            | Measurement                                   |
-| ----------------------------- | --------------------------------------------------------------------------- | --------------------------------------------- |
-| Fast session startup          | A moderator can create and share a session in under one minute.             | Manual UX check, user feedback                |
-| Clear voting workflow         | Participants understand when to vote, wait, and review revealed cards.      | User feedback, support issues                 |
-| Reliable real-time sync       | Session and player state updates appear without manual refresh.             | Functional testing, Firestore stream behavior |
-| Contributor-friendly codebase | New developers can install, test, and build locally using documented steps. | Onboarding feedback, CI pass rate             |
-| Maintainable releases         | Pull requests run lint, test, and build checks before merge.                | GitHub Actions results                        |
+| Goal                          | Success Criteria                                                               | Measurement                                   |
+| ----------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------- |
+| Fast session startup          | A moderator can create and share a session in under one minute.                | Manual UX check, user feedback                |
+| Clear voting workflow         | Participants understand when to vote, wait, and review revealed cards.         | User feedback, support issues                 |
+| Reliable real-time sync       | Session and player state updates appear without manual refresh.                | Functional testing, Firestore stream behavior |
+| Contributor-friendly codebase | New developers can install, test, and build locally using documented steps.    | Onboarding feedback, CI pass rate             |
+| Maintainable releases         | Pull requests run formatting, lint, type, test, and build checks before merge. | GitHub Actions results                        |
 
 ## Key Terms
 

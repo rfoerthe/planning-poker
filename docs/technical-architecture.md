@@ -6,19 +6,20 @@ Planning Poker is a client-side React application built with Vite and TypeScript
 
 ## Technology Stack
 
-| Layer                 | Technology              | Purpose                                        |
-| --------------------- | ----------------------- | ---------------------------------------------- |
-| Application framework | React 19                | Component-based web UI                         |
-| Language              | TypeScript              | Typed application code                         |
-| Build tool            | Vite                    | Local development server and production builds |
-| UI library            | Material UI             | Shared UI components and styling primitives    |
-| Routing               | React Router            | Client-side page navigation                    |
-| Data store            | Firebase Firestore      | Real-time game and player persistence          |
-| Local cache           | Browser localStorage    | Recent games and player identity per game      |
-| Localization          | i18next, react-i18next  | German resources compiled into the bundle      |
-| Testing               | Vitest, Testing Library | Unit and component tests                       |
-| Hosting               | Firebase Hosting        | Static site hosting with SPA rewrites          |
-| Container runtime     | Docker, Nginx           | Optional containerized production serving      |
+| Layer                 | Technology                                   | Purpose                                        |
+| --------------------- | -------------------------------------------- | ---------------------------------------------- |
+| Application framework | React 19                                     | Component-based web UI                         |
+| Language              | TypeScript                                   | Typed application code                         |
+| Build tool            | Vite                                         | Local development server and production builds |
+| UI library            | Material UI                                  | Shared UI components and styling primitives    |
+| Routing               | React Router                                 | Client-side page navigation                    |
+| Data store            | Firebase Firestore                           | Real-time game and player persistence          |
+| Local cache           | Browser localStorage                         | Recent games and player identity per game      |
+| Localization          | i18next, react-i18next                       | German resources compiled into the bundle      |
+| Testing               | Vitest, Testing Library, Node.js test runner | Unit, component, and script tests              |
+| Code quality          | Oxlint, Prettier, Husky, lint-staged         | Linting, formatting, and the pre-commit hook   |
+| Hosting               | Firebase Hosting                             | Static site hosting with SPA rewrites          |
+| Container runtime     | Docker, Nginx                                | Optional containerized production serving      |
 
 ## System Context
 
@@ -29,7 +30,7 @@ flowchart LR
     Browser --> Firestore["Firebase Firestore"]
     Browser --> Assets["Static Assets and Bundled German Text"]
     Maintainer["Maintainer"] --> GitHub["GitHub Repository"]
-    GitHub --> CI["GitHub Actions: lint, typecheck, test, build"]
+    GitHub --> CI["GitHub Actions: format check, lint, typecheck, test, build"]
     CI --> Artifact["dist Build Artifact"]
     Maintainer --> Deploy["Build and Deploy via Firebase CLI"]
     Deploy --> FirebaseHosting["Firebase Hosting"]
@@ -37,20 +38,21 @@ flowchart LR
 
 ## Application Structure
 
-| Path                 | Responsibility                                                                                        |
-| -------------------- | ----------------------------------------------------------------------------------------------------- |
-| `src/index.tsx`      | React application bootstrap.                                                                          |
-| `src/App.tsx`        | Top-level application routing and global composition.                                                 |
-| `src/pages/`         | Page-level views such as Home, Game, Join, Guide, About, and Examples.                                |
-| `src/components/`    | Reusable UI components and Planning Poker feature components.                                         |
-| `src/service/`       | Business logic for games, players, statistics, timers, presence, and theming.                         |
-| `src/repository/`    | Persistence adapters for Firebase Firestore and browser local storage.                                |
-| `src/types/`         | Shared TypeScript interfaces and enums.                                                               |
-| `src/config/i18n.ts` | Localization configuration.                                                                           |
-| `src/locales/de.ts`  | Bundled German translation resource.                                                                  |
-| `src/utils/`         | Shared hooks, timestamp conversion, and client moderator checks.                                      |
-| `scripts/`           | Firestore maintenance commands and the shared Hosting deploy wrapper with isolated integration tests. |
-| `docs/`              | Product, technical, operational, and user documentation.                                              |
+| Path                 | Responsibility                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/index.tsx`      | React application bootstrap.                                                                                                         |
+| `src/App.tsx`        | Top-level application routing and global composition.                                                                                |
+| `src/pages/`         | Page-level views such as Home, Game, Join, Guide, About, and Examples.                                                               |
+| `src/components/`    | Reusable UI components and Planning Poker feature components.                                                                        |
+| `src/service/`       | Business logic for games, players, statistics, timers, presence, and theming.                                                        |
+| `src/repository/`    | Persistence adapters for Firebase Firestore and browser local storage.                                                               |
+| `src/types/`         | Shared TypeScript interfaces and enums.                                                                                              |
+| `src/config/i18n.ts` | Localization configuration.                                                                                                          |
+| `src/locales/de.ts`  | Bundled German translation resource.                                                                                                 |
+| `src/utils/`         | Shared hooks (countdown, clock tick, presence heartbeat, document title), timestamp conversion, and client moderator checks.         |
+| `scripts/`           | Firestore maintenance commands, the shared Hosting deploy wrapper, and Node.js tests for the wrapper and the installed Firebase CLI. |
+| `docs/`              | Product, technical, operational, and user documentation.                                                                             |
+| `design-concepts/`   | Static HTML design mockups; not part of the build and excluded from Prettier.                                                        |
 
 ## Major Pages
 
@@ -69,22 +71,24 @@ Vite groups Firebase, Material UI/Emotion, React, and remaining vendor code into
 
 ## Core Components
 
-| Component Area                                      | Responsibility                                                                                  |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `Poker`                                             | Main planning poker workflow composition.                                                       |
-| `CreateGame`                                        | Collects new session details and card configuration.                                            |
-| `JoinGame`                                          | Adds a participant to an existing session.                                                      |
-| `RecentGames`                                       | Displays locally cached recent sessions.                                                        |
-| `GameArea`                                          | Coordinates active session UI.                                                                  |
-| `GameController`                                    | Moderator controls such as reveal, reset, and delete.                                           |
-| `Players` and `PlayerCard`                          | Displays participants, voting state, revealed values, presence indicators, and outlier markers. |
-| `CardPicker`                                        | Allows a participant to select an estimate.                                                     |
-| `NumericSummary`                                    | Shows statistics of a revealed round for numeric decks.                                         |
-| `GameTimer` and `CountdownOverlay`                  | Optional round timer control and the full-screen countdown for the last ten seconds.            |
-| `TshirtSummary` and `TshirtLegend`                  | Support T-shirt estimation workflows.                                                           |
-| `RoundStatus` and `VotingProgress`                  | Show vote counts and remaining time before reveal.                                              |
-| `ConsensusVerdict`, `DeviationKpi`, `StatExplainer` | Explain result figures and consensus thresholds.                                                |
-| `Toolbar` and `Footer`                              | Navigation, light/dark/system theme selection, and application information.                     |
+| Component Area                                      | Responsibility                                                                                                                       |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `Poker`                                             | Main planning poker workflow composition.                                                                                            |
+| `CreateGame`                                        | Collects new session details and card configuration.                                                                                 |
+| `JoinGame`                                          | Adds a participant to an existing session.                                                                                           |
+| `RecentGames`                                       | Displays locally cached recent sessions.                                                                                             |
+| `GameArea`                                          | Coordinates active session UI.                                                                                                       |
+| `GameController`                                    | Moderator controls such as reveal, reset, and delete.                                                                                |
+| `Players` and `PlayerCard`                          | Displays participants, voting state, revealed values, presence indicators, and outlier markers; lets participants rename themselves. |
+| `CardPicker`                                        | Allows a participant to select an estimate.                                                                                          |
+| `NumericSummary`                                    | Shows statistics of a revealed round for numeric decks.                                                                              |
+| `GameTimer` and `CountdownOverlay`                  | Optional round timer control and the full-screen countdown for the last ten seconds.                                                 |
+| `TshirtSummary` and `TshirtLegend`                  | Evaluate revealed T-shirt rounds and list the effort range behind each size.                                                         |
+| `RoundStatus` and `VotingProgress`                  | Show vote counts and remaining time before reveal.                                                                                   |
+| `ConsensusVerdict`, `DeviationKpi`, `StatExplainer` | Explain result figures and consensus thresholds.                                                                                     |
+| `DeckSuit`                                          | Shows the suit symbol that identifies a deck.                                                                                        |
+| `AlertDialog` and `InfoDialog`                      | Shared confirmation and information dialogs.                                                                                         |
+| `Toolbar` and `Footer`                              | Navigation, light/dark/system theme selection, and application information.                                                          |
 
 ## Data Model
 
@@ -148,7 +152,7 @@ interface PlayerGame {
 }
 ```
 
-`getPlayerRecentGames()` enriches cached entries with existence, lock, moderator, and deck metadata. In particular, `gameType` is read from the session rather than the cache.
+`getPlayerRecentGames()` enriches cached entries with existence, lock, moderator, and deck metadata. In particular, `gameType` is read from the session rather than the cache. The member-management flag is not cached, so `isModerator` is true only for the session creator and for entries whose session no longer exists.
 
 ### Status Values
 
@@ -331,6 +335,22 @@ Spread, consensus, and outliers are calculated on **card ranks**, not on raw val
 
 A vote is reported as an outlier when its rank is at least two positions away from the median rank and at least three valid numeric estimates were submitted.
 
+#### T-shirt Statistics
+
+T-shirt rounds are evaluated in `getTshirtSummary` inside `TshirtSummary.tsx`, not in the statistics service. The function reuses `getMedianIndexes`, `isCriticalSpread`, and the moderate threshold, so both deck families follow the same consensus rules. Each size maps to a fixed effort range in person days (shown as `PT` in the UI):
+
+| Size | Effort range |
+| ---- | ------------ |
+| XXS  | 1–5          |
+| XS   | 5–10         |
+| S    | 11–20        |
+| M    | 21–50        |
+| L    | 51–100       |
+| XL   | 101–300      |
+| XXL  | 301–10000    |
+
+The median effort and the ratio between the largest and smallest estimate use the middle of these ranges. `TshirtLegend` keeps its own copy of the ranges for display; change both places together.
+
 ### Presence Service
 
 `src/service/presence.ts` decides which participants are currently taking part; `src/utils/usePresenceHeartbeat.ts` keeps the own entry current.
@@ -375,7 +395,7 @@ VITE_FB_APP_ID
 VITE_FB_MEASUREMENT_ID
 ```
 
-Use `.env.example` as the local template. The deploy scripts load `.env` with Node's `--env-file` option, then `scripts/deploy.mjs` uses the effective `VITE_FB_PROJECT_ID` for both the Vite build and an explicit Firebase CLI `--project` argument. Exported environment values take precedence. Hosting configuration remains in `firebase.json`; project aliases in `.firebaserc` are not used.
+Use `.env.example` as the local template. The deploy and maintenance scripts load `.env`, if it exists, with Node's `--env-file-if-exists` option. For deployments, `scripts/deploy.mjs` uses the effective `VITE_FB_PROJECT_ID` for both the Vite build and an explicit Firebase CLI `--project` argument. Exported environment values take precedence over `.env`. The maintenance scripts stop when `VITE_FB_API_KEY`, `VITE_FB_PROJECT_ID`, or `VITE_FB_APP_ID` is missing. Hosting configuration remains in `firebase.json`; project aliases in `.firebaserc` are not used.
 
 ## Security And Privacy Notes
 

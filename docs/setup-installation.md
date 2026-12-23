@@ -33,6 +33,8 @@ Use the lockfile when installing in CI:
 pnpm install --frozen-lockfile
 ```
 
+Installing also runs the `prepare` script, which sets up the Husky Git hooks. See [Format Code](#format-code).
+
 ## Configure Environment Variables
 
 Copy the example file:
@@ -52,6 +54,8 @@ VITE_FB_MESSAGING_SENDER_ID=[Placeholder: Firebase messaging sender ID]
 VITE_FB_APP_ID=[Placeholder: Firebase app ID]
 VITE_FB_MEASUREMENT_ID=[Placeholder: Firebase measurement ID]
 ```
+
+`.env` is ignored by Git, so a new worktree created with `git worktree add` does not contain it; copy it over or export the variables. `.worktreeinclude` lists `.env` for tools that copy such files into the worktrees they create, such as Claude Code.
 
 Keep local environment files out of version control. Vite embeds `VITE_*` values in the browser build, so these variables must not contain private server secrets. Firebase access protection depends on Firestore rules, not on hiding the web configuration.
 
@@ -77,7 +81,12 @@ Vite opens the default browser automatically. Setting `PORT` selects a different
 pnpm test
 ```
 
-The test command runs the Vitest/Testing Library suite followed by Node.js integration tests for the deploy scripts. The deploy tests use fake local CLI binaries and never contact Firebase.
+The test command runs the Vitest/Testing Library suite followed by the Node.js tests in `scripts/*.test.mjs`:
+
+- `deploy.test.mjs` covers the deploy wrapper with fake local CLI binaries.
+- `firebase-dependencies.test.mjs` checks that the installed Firebase CLI still works with the dependency overrides in `pnpm-workspace.yaml`. Remote writes are mocked.
+
+Neither contacts Firebase.
 
 ## Run Linting
 
@@ -86,6 +95,15 @@ pnpm lint
 ```
 
 The command runs [Oxlint](https://oxc.rs/docs/guide/usage/linter) with the rules in `.oxlintrc.json`. Oxlint parses TypeScript itself, so linting does not depend on the installed TypeScript version. Run linting before opening a pull request.
+
+## Format Code
+
+```bash
+pnpm format        # rewrite files
+pnpm format:check  # report only
+```
+
+Prettier uses `.prettierrc`; `.prettierignore` excludes the lockfile, the vendored `public/fonts.css`, and `design-concepts/`. A Husky pre-commit hook runs `lint-staged`, which formats all staged files. CI runs `pnpm format:check` and fails on unformatted files.
 
 ## Run Type Checking
 
@@ -123,11 +141,13 @@ http://localhost:5000
 
 ### Build Docker Image
 
-The Dockerfile expects `.env` to be mounted as a build secret.
+Pass `.env` as a build secret, which the Dockerfile mounts for the Vite build:
 
 ```bash
 docker build --secret id=myenv,src=.env -t planning-poker .
 ```
+
+`.dockerignore` does not exclude `.env`, so a local `.env` is also copied into the builder stage. The final Nginx image receives only `dist`, but the builder layers and build cache can contain the file.
 
 ### Run Docker Container
 
@@ -198,10 +218,11 @@ To add a language, create a resource alongside `de.ts`, register it in `resource
 
 ## Troubleshooting
 
-| Issue                                    | Likely Cause                               | Resolution                                                                |
-| ---------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------- |
-| App starts but Firestore calls fail      | Missing or invalid `.env` values           | Confirm Firebase variables and restart Vite.                              |
-| Build fails with dependency mismatch     | pnpm lockfile or Node version drift        | Use a current Node 22.x release and run `pnpm install --frozen-lockfile`. |
-| Tests fail in CI but pass locally        | Environment or dependency version mismatch | Match CI Node version and run clean install.                              |
-| Docker build cannot find Firebase config | Build secret missing                       | Pass `--secret id=myenv,src=.env`.                                        |
-| Routes 404 after deploy                  | SPA rewrites missing                       | Confirm `firebase.json` rewrite to `/index.html`.                         |
+| Issue                                    | Likely Cause                                     | Resolution                                                                |
+| ---------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------- |
+| App starts but Firestore calls fail      | Missing or invalid `.env` values                 | Confirm Firebase variables and restart Vite.                              |
+| Build fails with dependency mismatch     | pnpm lockfile or Node version drift              | Use a current Node 22.x release and run `pnpm install --frozen-lockfile`. |
+| Tests fail in CI but pass locally        | Environment or dependency version mismatch       | Match CI Node version and run clean install.                              |
+| CI fails at "Check formatting"           | Files were committed without the pre-commit hook | Run `pnpm format` and commit the result.                                  |
+| Docker build cannot find Firebase config | Build secret missing                             | Pass `--secret id=myenv,src=.env`.                                        |
+| Routes 404 after deploy                  | SPA rewrites missing                             | Confirm `firebase.json` rewrite to `/index.html`.                         |

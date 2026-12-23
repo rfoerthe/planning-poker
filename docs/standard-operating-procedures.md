@@ -18,15 +18,18 @@ This document defines repeatable operational workflows for Planning Poker. Use i
 
 1. Sync with the default branch.
 2. Create a dedicated Git worktree with a feature branch.
-3. Install dependencies with `pnpm install`.
+3. Install dependencies with `pnpm install`, which also sets up the Git hooks. Copy `.env` into the worktree if it is missing.
 4. Make the smallest coherent change.
 5. Add or update tests for behavior changes.
-6. Run `pnpm lint`.
-7. Run `pnpm typecheck`.
-8. Run `pnpm test`.
-9. Run `pnpm build`.
-10. Update documentation when behavior, setup, or operations change.
-11. Open a pull request with a summary, screenshots for UI changes, and test evidence.
+6. Run `pnpm format:check`; use `pnpm format` to fix findings.
+7. Run `pnpm lint`.
+8. Run `pnpm typecheck`.
+9. Run `pnpm test`.
+10. Run `pnpm build`.
+11. Update documentation when behavior, setup, or operations change.
+12. Open a pull request with a summary, screenshots for UI changes, and test evidence.
+
+The pre-commit hook runs `lint-staged` and formats staged files with Prettier. It does not run linting, type checking, or tests.
 
 ### Pull Request Checklist
 
@@ -37,6 +40,7 @@ This document defines repeatable operational workflows for Planning Poker. Use i
 - [ ] Persistence code remains isolated in `src/repository/`.
 - [ ] New UI follows existing Material UI and CSS conventions.
 - [ ] Tests cover new or changed logic.
+- [ ] `pnpm format:check` passes.
 - [ ] `pnpm lint` passes.
 - [ ] `pnpm typecheck` passes.
 - [ ] `pnpm test` passes.
@@ -53,31 +57,37 @@ This document defines repeatable operational workflows for Planning Poker. Use i
    pnpm install
    ```
 
-2. Run linting:
+2. Check formatting:
+
+   ```bash
+   pnpm format:check
+   ```
+
+3. Run linting:
 
    ```bash
    pnpm lint
    ```
 
-3. Run type checking:
+4. Run type checking:
 
    ```bash
    pnpm typecheck
    ```
 
-4. Run tests:
+5. Run tests:
 
    ```bash
    pnpm test
    ```
 
-5. Build the app:
+6. Build the app:
 
    ```bash
    pnpm build
    ```
 
-6. For UI changes, manually verify:
+7. For UI changes, manually verify:
 
    - Home page loads.
    - A game can be created.
@@ -100,11 +110,12 @@ The workflow:
 3. Installs pnpm.
 4. Restores pnpm cache.
 5. Runs `pnpm install --frozen-lockfile`.
-6. Runs `pnpm lint`.
-7. Runs `pnpm typecheck`.
-8. Runs `pnpm test` (Vitest and isolated Node.js deploy-script tests).
-9. Runs `pnpm build`.
-10. Uploads `dist` as a build artifact.
+6. Runs `pnpm format:check`.
+7. Runs `pnpm lint`.
+8. Runs `pnpm typecheck`.
+9. Runs `pnpm test` (Vitest and isolated Node.js script tests).
+10. Runs `pnpm build`.
+11. Uploads `dist` as a build artifact, kept for 30 days.
 
 `[Placeholder: Add status badge ownership and required check policy.]`
 
@@ -181,7 +192,17 @@ docker tag planning-poker:[version] planning-poker:latest
 ./push-image.sh [version]
 ```
 
-Authenticate to GHCR with an account permitted to push that package, or tag and push to your own registry. `run-image.sh` runs `planning-poker:latest` on port 3000. `build-image.sh` pulls the current branch, removes local dependencies/build output, and builds without passing the `.env` secret; use the explicit build command above for a configured image.
+Authenticate to GHCR with an account permitted to push that package, or tag and push to your own registry. `run-image.sh` runs `planning-poker:latest` on port 3000. `build-image.sh` pulls the current branch, removes `dist` and `node_modules`, reinstalls dependencies, updates the browserslist database, and builds without passing the `.env` secret. It then depends on a local `.env` being copied with the build context; use the explicit build command above to pass the configuration deliberately.
+
+## SOP: Dependency Updates
+
+Dependabot checks npm packages and GitHub Actions every Monday (`.github/dependabot.yml`). Minor and patch updates of npm packages arrive in one grouped pull request, major updates individually, and all GitHub Actions updates in one group. At most five npm pull requests are open at a time.
+
+1. Review the changelog of major updates and check their Node.js requirement against `engines.node` in `package.json`.
+2. Wait for CI to pass. The script tests also exercise the installed Firebase CLI.
+3. When a fix for a transitive dependency cannot be reached by a normal update, add an override with the advisory ID to `pnpm-workspace.yaml`.
+4. Remove overrides once they no longer constrain anything, and run `pnpm audit` to confirm.
+5. Update the setup guide when tool or Node.js requirements change.
 
 ## SOP: Session Data Maintenance
 
