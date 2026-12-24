@@ -51,6 +51,8 @@ flowchart LR
 | `src/locales/de.ts`  | Bundled German translation resource.                                                                                                 |
 | `src/utils/`         | Shared hooks (countdown, clock tick, presence heartbeat, document title), timestamp conversion, and client moderator checks.         |
 | `scripts/`           | Firestore maintenance commands, the shared Hosting deploy wrapper, and Node.js tests for the wrapper and the installed Firebase CLI. |
+| `tests/rules/`       | Tests of the Firestore rules and maintenance scripts against the emulator.                                                           |
+| `firestore.rules`    | Firestore security rules for client access.                                                                                          |
 | `docs/`              | Product, technical, operational, and user documentation.                                                                             |
 | `design-concepts/`   | Static HTML design mockups; not part of the build and excluded from Prettier.                                                        |
 
@@ -395,23 +397,25 @@ VITE_FB_APP_ID
 VITE_FB_MEASUREMENT_ID
 ```
 
-Use `.env.example` as the local template. The deploy and maintenance scripts load `.env`, if it exists, with Node's `--env-file-if-exists` option. For deployments, `scripts/deploy.mjs` uses the effective `VITE_FB_PROJECT_ID` for both the Vite build and an explicit Firebase CLI `--project` argument. Exported environment values take precedence over `.env`. The maintenance scripts stop when `VITE_FB_API_KEY`, `VITE_FB_PROJECT_ID`, or `VITE_FB_APP_ID` is missing. Hosting configuration remains in `firebase.json`; project aliases in `.firebaserc` are not used.
+Use `.env.example` as the local template. The deploy and maintenance scripts load `.env`, if it exists, with Node's `--env-file-if-exists` option. For deployments, `scripts/deploy.mjs` uses the effective `VITE_FB_PROJECT_ID` for both the Vite build and an explicit Firebase CLI `--project` argument. Exported environment values take precedence over `.env`. The maintenance scripts need `VITE_FB_PROJECT_ID` and admin credentials. Hosting configuration remains in `firebase.json`; project aliases in `.firebaserc` are not used.
 
 ## Security And Privacy Notes
 
 - The app currently does not implement user authentication.
-- Firestore access control depends on Firebase project security rules; no rules file is included in the repository.
+- `firestore.rules` defines client access. Sessions can be read by ID but not listed, locked sessions cannot be deleted, only the fields the app changes can be updated, and every collection other than `games` is closed. The rules take effect only once deployed.
+- The rules cannot tell participants apart, because there is no authentication. Anyone who knows a session ID can read its votes, change any participant entry, reveal or reset the round, and delete the session unless it is locked.
 - Votes are hidden visually before reveal, not withheld from client snapshots.
 - Reveal, reset, timer management, and removal of other players use the client moderator check. The active-session delete control is available to all participants for unlocked sessions.
-- Session maintenance uses CLI commands with the web SDK, not privileged admin credentials. There is no age-based deletion route or scheduled cleanup.
+- Session maintenance uses CLI commands with the Firebase Admin SDK, which bypasses the rules and needs admin credentials. There is no age-based deletion route or scheduled cleanup.
 - Browser local storage contains recent session references and player IDs.
 - Avoid storing sensitive business information in game names until retention and access rules are confirmed.
-- `[Placeholder: Document production Firestore security rules and deployment ownership.]`
+- `[Placeholder: Confirm who deploys the Firestore rules.]`
 
 ## Architecture Risks And Follow-Ups
 
 - Firestore deletion logic should be reviewed for consistency when deleting game documents and subcollection documents.
 - Stored date fields are typed as `Date` but read as Firestore `Timestamp`; use the shared conversion helper at read boundaries.
 - Timer expiry depends on open clients, local clocks, and network delivery; no server-side scheduled reveal or transaction enforces exactly-once execution.
-- Moderator authorization is enforced in the client experience; Firestore security rules should enforce any required server-side constraints.
+- Moderator authorization is enforced only in the client. Enforcing it in the rules requires an identity, such as Firebase Anonymous Authentication.
+- Votes are readable before reveal. Hiding them requires storing them apart from the public participant entries, because rules cannot hide single fields.
 - Historical reporting and export workflows are not yet implemented.

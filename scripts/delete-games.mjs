@@ -7,7 +7,6 @@
  * Documents with `isLocked: true` are never deleted (see `pnpm games:lock`).
  */
 import { createInterface } from 'node:readline/promises';
-import { collection, deleteDoc, doc, getDoc, getDocs } from 'firebase/firestore';
 import {
   closeFirestore,
   db,
@@ -42,8 +41,8 @@ const inspect = async () => {
   const missing = [];
 
   for (const gameId of gameIds) {
-    const snapshot = await getDoc(doc(db, gamesCollectionName, gameId));
-    if (!snapshot.exists()) {
+    const snapshot = await db.collection(gamesCollectionName).doc(gameId).get();
+    if (!snapshot.exists) {
       missing.push(gameId);
       continue;
     }
@@ -84,11 +83,10 @@ const confirm = async (games) => {
 
 /** Removes the players subcollection first, then the session itself. */
 const deleteGame = async (gameId) => {
-  const playersSnap = await getDocs(
-    collection(db, gamesCollectionName, gameId, playersCollectionName),
-  );
-  await Promise.all(playersSnap.docs.map((playerDoc) => deleteDoc(playerDoc.ref)));
-  await deleteDoc(doc(db, gamesCollectionName, gameId));
+  const gameRef = db.collection(gamesCollectionName).doc(gameId);
+  const playersSnap = await gameRef.collection(playersCollectionName).get();
+  await Promise.all(playersSnap.docs.map((playerDoc) => playerDoc.ref.delete()));
+  await gameRef.delete();
   return playersSnap.size;
 };
 

@@ -74,6 +74,7 @@ Update `.env` with Firebase project values before testing real Firestore-backed 
 ```bash
 pnpm run dev      # Start the Vite development server
 pnpm test         # Run application and script tests
+pnpm test:rules   # Test the Firestore rules in the emulator (needs Java 21)
 pnpm lint         # Run Oxlint
 pnpm typecheck    # Run the TypeScript compiler without emitting output
 pnpm format       # Format the repository with Prettier
@@ -89,7 +90,7 @@ Configure `.env` (or export the `VITE_FB_*` variables) and authenticate with `pn
 
 ### Maintenance Scripts
 
-These scripts talk to the Firestore project configured in `.env` or the exported `VITE_FB_*` variables, using the Firebase web SDK and the same project configuration and Firestore rules as the app. They do not use a service account or bypass access rules.
+These scripts talk to the Firestore project in `VITE_FB_PROJECT_ID`, read from `.env` or the environment. They use the Firebase Admin SDK, which bypasses the Firestore rules, and need admin credentials. See [Admin Credentials](docs/setup-installation.md#admin-credentials-for-maintenance-scripts).
 
 ```bash
 pnpm games:list                  # List all sessions (locked ones last); --json for machine-readable output
@@ -98,7 +99,7 @@ pnpm games:unlock <document-id>  # Allow a session to be deleted again (isLocked
 pnpm games:delete <id> [<id>...] # Delete sessions and their participants; asks for confirmation, skips locked ones
 ```
 
-The lock protects against the normal app deletion flow and `games:delete`. Sessions are not automatically deleted based on age; see [Session Data Maintenance](docs/standard-operating-procedures.md#sop-session-data-maintenance).
+The Firestore rules in `firestore.rules` reject deleting a locked session, and `games:delete` skips it. Sessions are not automatically deleted based on age; see [Session Data Maintenance](docs/standard-operating-procedures.md#sop-session-data-maintenance).
 
 ## Contributing
 

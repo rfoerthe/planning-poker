@@ -4,7 +4,6 @@
  *   pnpm games:list           table output
  *   pnpm games:list --json    machine readable output (includes player names)
  */
-import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import {
   closeFirestore,
   db,
@@ -16,16 +15,12 @@ import {
 const asJson = process.argv.slice(2).includes('--json');
 
 const collectGames = async () => {
-  const gamesSnap = await getDocs(
-    query(collection(db, gamesCollectionName), orderBy('createdAt', 'desc')),
-  );
+  const gamesSnap = await db.collection(gamesCollectionName).orderBy('createdAt', 'desc').get();
 
   const games = await Promise.all(
     gamesSnap.docs.map(async (gameDoc) => {
       const data = gameDoc.data();
-      const playersSnap = await getDocs(
-        collection(db, gamesCollectionName, gameDoc.id, playersCollectionName),
-      );
+      const playersSnap = await gameDoc.ref.collection(playersCollectionName).get();
 
       return {
         id: gameDoc.id,

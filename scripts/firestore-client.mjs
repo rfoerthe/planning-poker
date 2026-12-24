@@ -1,39 +1,44 @@
 /**
- * Firestore access for the maintenance scripts. Uses the same web SDK config as
- * the app (VITE_FB_* from .env or the environment), so the scripts see the database exactly as a
- * browser client does — no service account needed.
+ * Firestore access for the maintenance scripts. Uses the Admin SDK, because the
+ * security rules deny browser clients what the scripts are for: listing all
+ * sessions and changing the deletion lock.
+ *
+ * The project comes from VITE_FB_PROJECT_ID, the credentials from Google's
+ * Application Default Credentials (GOOGLE_APPLICATION_CREDENTIALS or gcloud).
+ * Both may be set in .env. With FIRESTORE_EMULATOR_HOST set, the SDK talks to
+ * the emulator and needs no credentials.
  */
-import { initializeApp } from 'firebase/app';
-import { getFirestore, terminate } from 'firebase/firestore';
+import { applicationDefault, initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 
-const requiredKeys = ['VITE_FB_API_KEY', 'VITE_FB_PROJECT_ID', 'VITE_FB_APP_ID'];
+const projectId = process.env.VITE_FB_PROJECT_ID?.trim();
 
-const missing = requiredKeys.filter((key) => !process.env[key]);
-if (missing.length > 0) {
-  console.error(
-    `Missing environment variables: ${missing.join(', ')}\n` +
-      'Run the script via pnpm (it loads .env if present) and set them in .env or export them.',
-  );
+if (!projectId) {
+  console.error('Missing VITE_FB_PROJECT_ID. Set it in .env or export it.');
   process.exit(1);
 }
 
-const app = initializeApp({
-  apiKey: process.env.VITE_FB_API_KEY,
-  authDomain: process.env.VITE_FB_AUTH_DOMAIN,
-  projectId: process.env.VITE_FB_PROJECT_ID,
-  storageBucket: process.env.VITE_FB_STORAGE_BUCKET,
-  messagingSenderId: process.env.VITE_FB_MESSAGING_SENDER_ID,
-  appId: process.env.VITE_FB_APP_ID,
-  measurementId: process.env.VITE_FB_MEASUREMENT_ID,
-});
+// Checked up front: the Firestore client reports missing credentials outside the
+// calling promise, which would end the script with a bare stack trace.
+if (!process.env.FIRESTORE_EMULATOR_HOST) {
+  try {
+    await applicationDefault().getAccessToken();
+  } catch (error) {
+    console.error(
+      `No usable admin credentials: ${error.message}\n` +
+        'Point GOOGLE_APPLICATION_CREDENTIALS to a service account key, see docs/setup-installation.md.',
+    );
+    process.exit(1);
+  }
+}
 
-export const db = getFirestore(app);
+export const db = getFirestore(initializeApp({ projectId }));
 
 export const gamesCollectionName = 'games';
 export const playersCollectionName = 'players';
 
 /** Closes the Firestore connection so the script's process can exit. */
-export const closeFirestore = () => terminate(db);
+export const closeFirestore = () => db.terminate();
 
 /** Firestore Timestamp, Date or undefined -> ISO string. */
 export const toIsoString = (value) => {
