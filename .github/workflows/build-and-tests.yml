@@ -55,12 +55,12 @@ jobs:
         run: pnpm test
         env:
           CI: true
-      # The Firestore emulator needs Java 21 or later.
-      - name: Use Java 21
+      # The Firestore emulator needs Java 25 or later.
+      - name: Use Java 25
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - name: Run Firestore rules tests
         run: pnpm test:rules
         env:

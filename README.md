@@ -74,7 +74,7 @@ Update `.env` with Firebase project values before testing real Firestore-backed 
 ```bash
 pnpm run dev      # Start the Vite development server
 pnpm test         # Run application and script tests
-pnpm test:rules   # Test the Firestore rules in the emulator (needs Java 21)
+pnpm test:rules   # Test the Firestore rules in the emulator (needs Java 25)
 pnpm lint         # Run Oxlint
 pnpm typecheck    # Run the TypeScript compiler without emitting output
 pnpm format       # Format the repository with Prettier

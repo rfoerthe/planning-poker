@@ -10,7 +10,7 @@ Install the following tools before working on Planning Poker:
 | pnpm             | `11.1.1`                                                            | Use the version pinned in `packageManager`; the declared engine floor is `>=9.0.0`.                                |
 | Git              | A version with worktree support                                     | Required for source control and isolated feature work.                                                             |
 | Firebase project | Your development project with Firestore enabled                     | Required for real sessions; `.env.example` contains dummy values.                                                  |
-| Java             | 21 or later, optional                                               | Required only for the Firestore emulator (`pnpm test:rules`).                                                      |
+| Java             | 25 or later, optional                                               | Required only for the Firestore emulator (`pnpm test:rules`).                                                      |
 | Docker           | Optional                                                            | Required only for container builds.                                                                                |
 
 ## Clone The Repository
@@ -109,7 +109,7 @@ Neither contacts Firebase.
 pnpm test:rules
 ```
 
-This starts the Firestore emulator with `firestore.rules` and the demo project `demo-planning-poker`, then runs `tests/rules/`. The tests run the app's own service and repository code against the rules, check that direct access outside those rules is denied, and run the maintenance scripts. They need Java 21 or later and never reach a real project. The first run downloads the emulator.
+This starts the Firestore emulator with `firestore.rules` and the demo project `demo-planning-poker`, then runs `tests/rules/`. The tests run the app's own service and repository code against the rules, check that direct access outside those rules is denied, and run the maintenance scripts. They need Java 25 or later and never reach a real project. The first run downloads the emulator.
 
 ## Run Linting
 
