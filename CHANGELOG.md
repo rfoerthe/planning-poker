@@ -8,14 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+- Resolved all 55 advisories that `pnpm audit` reported, three of them critical. Vite 8.4 closes a remote code execution in development servers exposed to the network, and React Router 8.5.5 and `websocket-driver` 0.8 fix the advisories among the runtime dependencies. The others were in development tools, mostly below the Firebase CLI, which moves to 16.0.
 - `firestore.rules` is now part of the repository and replaces fully open access. Clients can read a session only by its ID, cannot list sessions, cannot delete or unlock locked ones, and can change only the fields the app uses. The rules must be deployed separately. Without authentication, anyone who knows a session ID can still read its votes and act for its participants.
 
 ### Added
 
-- `pnpm test:rules` tests the rules and the maintenance scripts in the Firestore emulator. It needs Java 21 and runs in CI.
+- `pnpm test:rules` tests the rules and the maintenance scripts in the Firestore emulator. It needs Java 25 and runs in CI.
 
 ### Changed
 
+- Firebase CLI 16 requires Java 25 for the emulators. Seven overrides in `pnpm-workspace.yaml` that no longer constrained anything are removed; `qs` is raised, and `glob` 10 is replaced by 14.
 - The `games:*` maintenance scripts use the Firebase Admin SDK and now need admin credentials, for example through `GOOGLE_APPLICATION_CREDENTIALS`.
 
 - React Router moves from 7.18 to 8.5, which raises the minimum Node.js 22 release: `engines.node` is now `^22.22.0 || >=24`.
