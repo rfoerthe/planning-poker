@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.2.0] - 2026-12-24
 
 ### Security
 
@@ -19,7 +19,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Firebase CLI 16 requires Java 25 for the emulators. Seven overrides in `pnpm-workspace.yaml` that no longer constrained anything are removed; `qs` is raised, and `glob` 10 is replaced by 14.
 - The `games:*` maintenance scripts use the Firebase Admin SDK and now need admin credentials, for example through `GOOGLE_APPLICATION_CREDENTIALS`.
-
 - React Router moves from 7.18 to 8.5, which raises the minimum Node.js 22 release: `engines.node` is now `^22.22.0 || >=24`.
 - The deploy and maintenance scripts load `.env` only if it exists. Without the file they use the exported `VITE_FB_*` variables; exported values still take precedence, and a missing project ID still stops a deployment before cleanup.
 - TypeScript moves to 7.0. Oxlint replaces ESLint and keeps the previous rule set in `.oxlintrc.json`.
